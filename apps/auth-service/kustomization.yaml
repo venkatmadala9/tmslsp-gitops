@@ -8,4 +8,4 @@ resources:
 images:
   - name: auth-service
     newName: 330530433206.dkr.ecr.ap-south-1.amazonaws.com/tmslsp-lab/auth-service
-    newTag: doesnotexist
+    newTag: 52392dc
