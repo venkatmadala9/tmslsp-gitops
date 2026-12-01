@@ -1,0 +1,29 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: auth-service, namespace: lab }
+spec:
+  replicas: 1
+  selector: { matchLabels: { app: auth-service } }
+  template:
+    metadata: { labels: { app: auth-service } }
+    spec:
+      containers:
+        - name: auth-service
+          image: auth-service
+          ports: [{ containerPort: 8081 }]
+          env:
+            - { name: LAB_ALLOW_EPHEMERAL_KEY, value: "true" }
+            - name: LAB_ADMIN_CLIENT_SECRET
+              valueFrom: { secretKeyRef: { name: auth-secrets, key: admin } }
+            - name: LAB_VIEWER_CLIENT_SECRET
+              valueFrom: { secretKeyRef: { name: auth-secrets, key: viewer } }
+          readinessProbe:
+            httpGet: { path: /actuator/health/readiness, port: 8081 }
+            initialDelaySeconds: 15
+          livenessProbe:
+            httpGet: { path: /actuator/health/liveness, port: 8081 }
+            initialDelaySeconds: 30
+          securityContext: { runAsNonRoot: true, allowPrivilegeEscalation: false }
+          resources:
+            requests: { cpu: 100m, memory: 512Mi }
+            limits: { memory: 768Mi }
